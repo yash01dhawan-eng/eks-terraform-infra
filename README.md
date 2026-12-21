@@ -1,4 +1,5 @@
 # eks-terraform-infra
+<<<<<<< HEAD
 
 Production-style Amazon EKS practice: infrastructure provisioned with
 Terraform, workloads delivered with GitOps (Argo CD + Kustomize).
@@ -150,3 +151,5 @@ credits expire soon, so:
 
 More lines and the reasoning behind each resource: `docs/interview-notes.md`.
 Day-to-day operations: `docs/runbook.md`.
+=======
+
