@@ -1,0 +1,36 @@
+# Exercise only: one-off task. Apply manually, watch it complete, delete it.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sample-report-job
+  labels:
+    app: sample-report-job
+spec:
+  completions: 1
+  parallelism: 1
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 300
+  template:
+    metadata:
+      labels:
+        app: sample-report-job
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: report
+          image: busybox:1.37
+          command: ["sh", "-c", "echo generating report; sleep 5; echo done"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL

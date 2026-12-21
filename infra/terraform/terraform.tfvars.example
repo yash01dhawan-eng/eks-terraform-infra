@@ -1,0 +1,11 @@
+# Copy to terraform.tfvars for local plan experiments. The pipeline uses
+# the variable defaults unless a tfvars file is committed deliberately.
+# terraform.tfvars itself is gitignored.
+
+aws_region         = "us-east-1"
+cluster_name       = "eks-practice"
+kubernetes_version = "1.37"
+
+# Optional: IAM role that should get cluster-admin access for kubectl,
+# for example the admin EC2 instance role. Leave empty to skip.
+admin_role_arn = ""

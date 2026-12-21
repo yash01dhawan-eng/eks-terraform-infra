@@ -1,0 +1,27 @@
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Local variable files may contain environment-specific values.
+# Keep terraform.tfvars.example committed instead.
+*.tfvars
+!*.tfvars.example
+
+# Kubernetes / local tooling
+.kube/
+*.kubeconfig
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

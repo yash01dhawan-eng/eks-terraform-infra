@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: sample-cicd-app-prod
+  namespace: argocd
+  finalizers:
+    # Deleting the Application also deletes the resources it manages.
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/yash01dhawan-eng/eks-terraform-infra.git
+    targetRevision: main
+    path: apps/sample-cicd-app/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: prod
+  syncPolicy:
+    automated:
+      # prune deletes resources removed from Git; selfHeal reverts manual
+      # changes in the cluster. Production teams often keep prod on manual
+      # sync; automated is used here so the GitOps loop is visible.
+      prune: true
+      selfHeal: true
+    syncOptions:
+      # The platform Application creates the namespaces with their labels
+      # and guardrails, so Argo CD must not create a bare one here.
+      - CreateNamespace=false

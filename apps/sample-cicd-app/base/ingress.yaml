@@ -1,0 +1,28 @@
+# NOT synced yet: this Ingress needs the AWS Load Balancer Controller
+# installed in the cluster (with its own IRSA role). Without the controller
+# the Ingress stays pending and no ALB is created. It is deliberately left
+# out of kustomization.yaml resources until the controller exists; see
+# docs/runbook.md for the install order. Delete this Ingress before
+# destroying the cluster so the ALB is not orphaned.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sample-cicd-app
+  labels:
+    app: sample-cicd-app
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: sample-cicd-app
+                port:
+                  name: http

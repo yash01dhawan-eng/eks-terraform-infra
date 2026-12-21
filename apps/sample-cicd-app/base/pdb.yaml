@@ -1,0 +1,13 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: sample-cicd-app
+  labels:
+    app: sample-cicd-app
+spec:
+  # Protects availability during voluntary disruption (node drain, cluster
+  # upgrade). It does not protect against a sudden node or AZ failure.
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: sample-cicd-app

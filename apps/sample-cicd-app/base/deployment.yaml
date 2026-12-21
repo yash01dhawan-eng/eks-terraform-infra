@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sample-cicd-app
+  labels:
+    app: sample-cicd-app
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      # Surge one extra pod first, never drop below the desired count.
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: sample-cicd-app
+  template:
+    metadata:
+      labels:
+        app: sample-cicd-app
+    spec:
+      serviceAccountName: sample-cicd-app
+      terminationGracePeriodSeconds: 30
+      # Spread replicas across zones when possible; ScheduleAnyway keeps
+      # pods schedulable on Fargate even if a zone is unavailable.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: sample-cicd-app
+      containers:
+        - name: main
+          # Immutable commit-SHA tag from ECR. Never use latest in
+          # production: a rollback must name an exact image.
+          image: 394281571893.dkr.ecr.us-east-1.amazonaws.com/sample-cicd-app:b669a397cdd1efe223e069a99f08c115062d6ad5
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: sample-cicd-app
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          # Readiness decides whether the pod receives traffic.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          # Liveness restarts a stuck process.
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL

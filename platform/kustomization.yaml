@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Platform guardrails synced by the Argo CD "platform" Application before
+# any app Application. Namespaces must exist first because quotas, limit
+# ranges, policies and RBAC are namespaced resources.
+resources:
+  - namespaces.yaml
+  - resource-quotas.yaml
+  - limitranges.yaml
+  - network-policies.yaml
+  - rbac.yaml

@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sample-cicd-app
+  labels:
+    app: sample-cicd-app
+data:
+  # Non-secret configuration only. Secrets belong in AWS Secrets Manager
+  # with External Secrets Operator, never in Git.
+  APP_NAME: sample-cicd-app
+  LOG_LEVEL: info
+  PORT: "3000"

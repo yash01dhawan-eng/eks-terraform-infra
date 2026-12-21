@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: sample-cicd-app
+  labels:
+    app: sample-cicd-app
+spec:
+  # ClusterIP only: external traffic arrives through the ALB Ingress.
+  # A LoadBalancer Service here would create a second, hourly-billed LB.
+  type: ClusterIP
+  selector:
+    app: sample-cicd-app
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

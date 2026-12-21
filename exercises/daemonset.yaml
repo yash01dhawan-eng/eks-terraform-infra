@@ -1,0 +1,37 @@
+# Exercise only: node-level agent pattern (log collector, monitoring).
+# This cluster runs on Fargate, which has no customer nodes, so these pods
+# will stay Pending here. That is the lesson: DaemonSet needs real nodes.
+# Do not apply it expecting it to run; read it and explain it instead.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-agent-example
+  labels:
+    app: node-agent-example
+spec:
+  selector:
+    matchLabels:
+      app: node-agent-example
+  template:
+    metadata:
+      labels:
+        app: node-agent-example
+    spec:
+      containers:
+        - name: agent
+          image: busybox:1.37
+          command: ["sh", "-c", "while true; do echo collecting node metrics; sleep 60; done"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL

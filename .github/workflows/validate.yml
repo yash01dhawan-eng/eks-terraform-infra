@@ -1,0 +1,74 @@
+name: Validate
+
+# Fast feedback on every push and pull request. No AWS credentials here:
+# Terraform is validated offline and manifests are rendered with Kustomize.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    name: Terraform fmt and validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform fmt check
+        working-directory: infra/terraform
+        run: terraform fmt -check -recursive
+
+      - name: Terraform init without backend
+        working-directory: infra/terraform
+        run: terraform init -backend=false -input=false
+
+      - name: Terraform validate
+        working-directory: infra/terraform
+        run: terraform validate
+
+  manifests:
+    name: Kustomize build overlays
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install kubectl (includes kustomize)
+        uses: azure/setup-kubectl@v4
+
+      - name: Render dev overlay
+        run: kubectl kustomize apps/sample-cicd-app/overlays/dev > /dev/null
+
+      - name: Render test overlay
+        run: kubectl kustomize apps/sample-cicd-app/overlays/test > /dev/null
+
+      - name: Render prod overlay
+        run: kubectl kustomize apps/sample-cicd-app/overlays/prod > /dev/null
+
+      - name: Check YAML syntax
+        run: |
+          python3 - <<'PY'
+          import glob, sys
+          try:
+              import yaml
+          except ImportError:
+              sys.exit("PyYAML not available on runner; skipping")
+          failed = []
+          for path in sorted(glob.glob("**/*.yaml", recursive=True) + glob.glob("**/*.yml", recursive=True)):
+              try:
+                  with open(path) as f:
+                      list(yaml.safe_load_all(f))
+              except Exception as exc:
+                  failed.append(f"{path}: {exc}")
+          if failed:
+              print("\n".join(failed))
+              sys.exit(1)
+          print("All YAML files parse cleanly")
+          PY

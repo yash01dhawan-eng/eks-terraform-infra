@@ -1,0 +1,41 @@
+# Exercise only: scheduled cleanup task. Suspended so it never fires on
+# its own during practice; set suspend: false to watch it run.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sample-cleanup
+  labels:
+    app: sample-cleanup
+spec:
+  schedule: "0 2 * * *"
+  suspend: true
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        metadata:
+          labels:
+            app: sample-cleanup
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: cleanup
+              image: busybox:1.37
+              command: ["sh", "-c", "echo cleaning old data; sleep 3; echo done"]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  cpu: 200m
+                  memory: 128Mi
+              securityContext:
+                runAsNonRoot: true
+                runAsUser: 1000
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
